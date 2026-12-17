@@ -1,0 +1,53 @@
+# Deploys the app to GitHub Pages.
+#
+# To deploy your own settings without committing them, put the whole contents
+# of your config.js in a repository variable named TAB_CONFIG (Settings →
+# Secrets and variables → Actions → Variables). The deploy uses it in place of
+# the committed config.js, which can stay generic. Without the variable, the
+# committed config.js is deployed as-is.
+#
+# Turn it on under Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        env:
+          TAB_CONFIG: ${{ vars.TAB_CONFIG }}
+        run: |
+          mkdir _site
+          cp -R index.html app.js config.js styles.css icon.svg manifest.webmanifest .nojekyll _site/
+          if [ -n "$TAB_CONFIG" ]; then
+            printf '%s\n' "$TAB_CONFIG" > _site/config.js
+            echo "Using config.js from the TAB_CONFIG variable"
+          fi
+          node --check _site/config.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

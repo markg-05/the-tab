@@ -88,11 +88,13 @@ The Site URL and redirect settings don't matter: nothing in the app uses links.
 
 ### 4. Deploy
 
-Any static host works. For GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**. Or with the GitHub CLI:
+Any static host works. On GitHub Pages, the included [deploy workflow](.github/workflows/pages.yml) publishes the app on every push to `main`. Turn it on under **Settings → Pages → Build and deployment → Source: GitHub Actions**, or with the GitHub CLI:
 
 ```bash
-gh api -X POST repos/<you>/the-tab/pages -f "source[branch]=main" -f "source[path]=/"
+gh api -X POST repos/<you>/the-tab/pages -f build_type=workflow
 ```
+
+**Keep your settings out of the code (optional).** Instead of committing your filled-in `config.js`, paste its whole contents into a repository **variable** named `TAB_CONFIG` (Settings → Secrets and variables → Actions → Variables). The deploy uses it in place of the committed `config.js`, so your fork can stay identical to this repo and pull updates without conflicts. Re-run the deploy (Actions → Deploy to GitHub Pages → Run workflow) after changing it.
 
 ### 5. Sign in on both phones
 
